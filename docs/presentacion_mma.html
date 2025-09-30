@@ -1,0 +1,126 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia de las MMA</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        header {
+            background-color: #1a1a1a;
+            color: white;
+            text-align: center;
+            padding: 2em;
+        }
+        h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        section {
+            margin-bottom: 40px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #1a1a1a;
+            font-size: 1.8em;
+        }
+        p {
+            line-height: 1.6;
+            font-size: 1.1em;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        footer {
+            text-align: center;
+            padding: 1em;
+            background-color: #1a1a1a;
+            color: white;
+            position: relative;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Historia de las Artes Marciales Mixtas (MMA)</h1>
+    </header>
+    <div class="container">
+        <section>
+            <h2>Orígenes de las MMA</h2>
+            <img src="images/mma1.jpg" alt="Orígenes de las MMA">
+            <p>Las Artes Marciales Mixtas (MMA) tienen sus raíces en competiciones antiguas como el pancracio griego, que combinaba lucha y boxeo. En el siglo XX, eventos como el Vale Tudo en Brasil y las primeras competiciones de artes marciales en Japón sentaron las bases para las MMA modernas, integrando disciplinas como el jiu-jitsu, muay thai, boxeo y lucha libre.</p>
+        </section>
+        <section>
+            <h2>La Era de UFC</h2>
+            <img src="images/mma2.jpg" alt="UFC y el auge de las MMA">
+            <p>El Ultimate Fighting Championship (UFC), fundado en 1993, marcó un punto de inflexión para las MMA. Inicialmente con pocas reglas, el UFC evolucionó hacia un deporte regulado, ganando popularidad mundial. Reglas unificadas y la profesionalización ayudaron a legitimar las MMA como un deporte global.</p>
+        </section>
+        <section>
+            <h2>Las MMA en la Actualidad</h2>
+            <img src="images/mma3.jpg" alt="MMA moderna">
+            <p>Hoy en día, las MMA son un fenómeno global, con organizaciones como UFC, ONE Championship y Bellator liderando el camino. Los luchadores modernos combinan múltiples disciplinas, y el deporte ha ganado aceptación en los medios, con eventos que atraen a millones de espectadores en todo el mundo.</p>
+        </section>
+    </div>
+    <footer>
+        <p>&copy; 2025 - Presentación sobre la Historia de las MMA</p>
+    </footer>
+</body>
+</html>
